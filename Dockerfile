@@ -31,8 +31,22 @@ COPY --from=deps /app/bunfig.toml ./bunfig.toml
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/packages/cli/package.json ./packages/cli/package.json
 
-RUN ls -la node_modules/@medusajs/medusa/package.json \
- && bun run --filter @mercurjs/cli build \
+RUN bun run --filter @mercurjs/cli build \
+ && bun -e ' \
+  const fs = require("fs"); \
+  const path = require("path"); \
+  const srcDist = path.resolve("packages/cli/dist"); \
+  const targets = [ \
+    path.resolve("node_modules/@mercurjs/cli"), \
+    path.resolve("packages/core/node_modules/@mercurjs/cli") \
+  ]; \
+  for (const t of targets) { \
+    if (fs.existsSync(t)) { \
+      fs.mkdirSync(path.join(t, "dist"), { recursive: true }); \
+      fs.cpSync(srcDist, path.join(t, "dist"), { recursive: true }); \
+    } \
+  } \
+' \
  && bun run --filter @mercurjs/core build \
  && bun run --filter @acme/api build
 
