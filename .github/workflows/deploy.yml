@@ -1,4 +1,4 @@
-name: Deploy MercurJS to AWS
+name: Deploy MercurJS  to AWS
 
 on:
   push:
@@ -42,7 +42,7 @@ jobs:
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:latest
 
-      - name: Restart Online Server & Batch Worker
+      - name: Restart Online Server & Batch Workers
         run: |
           aws ecs update-service --cluster $ECS_CLUSTER --service $ECS_SERVER_SERVICE --force-new-deployment
           aws ecs update-service --cluster $ECS_CLUSTER --service $ECS_WORKER_SERVICE --force-new-deployment
