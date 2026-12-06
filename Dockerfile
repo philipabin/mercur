@@ -24,17 +24,17 @@ RUN printf '[install]\nlinker = "hoisted"\n' > bunfig.toml \
 ' \
  && (bun install --frozen-lockfile || bun install)
 
-# 2. Build CLI, Core, and API in dependency order
+# 2. Build workspace packages in dependency order
 FROM base AS builder
 COPY . .
 COPY --from=deps /app/bunfig.toml ./bunfig.toml
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/packages/cli/package.json ./packages/cli/package.json
 
-RUN bun run --filter @mercurjs/cli build \
+RUN bun run --filter @mercurjs/dashboard-sdk build \
+ && bun run --filter @mercurjs/cli build \
  && mkdir -p packages/core/node_modules/@mercurjs \
  && ln -sfn /app/packages/cli packages/core/node_modules/@mercurjs/cli \
- && ls -la packages/core/node_modules/@mercurjs/cli/dist/index.js \
  && bun run --filter @mercurjs/core build \
  && bun run --filter @acme/api build
 
