@@ -31,7 +31,8 @@ COPY --from=deps /app/bunfig.toml ./bunfig.toml
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/packages/cli/package.json ./packages/cli/package.json
 
-RUN bun run --filter @mercurjs/dashboard-sdk build \
+RUN bun run --filter @mercurjs/types build \
+ && bun run --filter @mercurjs/dashboard-sdk build \
  && bun run --filter @mercurjs/cli build \
  && mkdir -p packages/core/node_modules/@mercurjs \
  && ln -sfn /app/packages/cli packages/core/node_modules/@mercurjs/cli \
