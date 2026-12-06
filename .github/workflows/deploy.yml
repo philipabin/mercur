@@ -1,4 +1,4 @@
-name: Deploy MercurJS  to AWS
+name: Deploy MercurJS to AWS
 
 on:
   push:
