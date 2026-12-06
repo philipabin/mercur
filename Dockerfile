@@ -3,14 +3,14 @@
 FROM oven/bun:1 AS base
 WORKDIR /app
 
-# 1. Install dependencies with full workspace manifests intact
+# 1. Install dependencies with hoisted linker so workspace & Medusa packages resolve cleanly
 FROM base AS deps
 COPY package.json bun.lock* bun.lockb* ./
 COPY packages ./packages
 COPY apps ./apps
 
-# Ensure @medusajs/medusa is declared in packages/cli/package.json so Bun resolves it in isolated/workspace mode
-RUN bun -e ' \
+RUN printf '[install]\nlinker = "hoisted"\n' > bunfig.toml \
+ && bun -e ' \
   const fs = require("fs"); \
   const p = "packages/cli/package.json"; \
   const pkg = JSON.parse(fs.readFileSync(p, "utf8")); \
@@ -21,13 +21,13 @@ RUN bun -e ' \
     pkg.dependencies["@medusajs/medusa"] = ver; \
     fs.writeFileSync(p, JSON.stringify(pkg, null, 2) + "\n"); \
   } \
-'
-
-RUN bun install --frozen-lockfile || bun install
+' \
+ && (bun install --frozen-lockfile || bun install)
 
 # 2. Build CLI, Core, and API in dependency order
 FROM base AS builder
 COPY . .
+COPY --from=deps /app/bunfig.toml ./bunfig.toml
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/packages/cli/package.json ./packages/cli/package.json
 
@@ -42,6 +42,7 @@ WORKDIR /app
 ENV NODE_ENV=production
 
 COPY --from=builder /app/package.json ./
+COPY --from=builder /app/bunfig.toml ./
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/packages ./packages
 COPY --from=builder /app/apps/api ./apps/api
