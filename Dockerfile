@@ -32,26 +32,9 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/packages/cli/package.json ./packages/cli/package.json
 
 RUN bun run --filter @mercurjs/cli build \
- && bun -e ' \
-  const fs = require("fs"); \
-  const path = require("path"); \
-  const builtDist = path.resolve("packages/cli/dist"); \
-  const linkDirs = [ \
-    path.resolve("node_modules/@mercurjs/cli"), \
-    path.resolve("packages/core/node_modules/@mercurjs/cli") \
-  ]; \
-  for (const dir of linkDirs) { \
-    if (!fs.existsSync(dir)) continue; \
-    const realDir = fs.realpathSync(dir); \
-    const destDist = path.join(realDir, "dist"); \
-    console.log("CLI link:", dir, "-> real:", realDir, "exists dist:", fs.existsSync(destDist)); \
-    if (realDir !== path.resolve("packages/cli") && fs.existsSync(builtDist)) { \
-      fs.rmSync(destDist, { recursive: true, force: true }); \
-      fs.cpSync(builtDist, destDist, { recursive: true }); \
-    } \
-  } \
-' \
- && ls -la packages/cli/dist/index.js node_modules/@mercurjs/cli/dist/index.js 2>/dev/null || true \
+ && mkdir -p packages/core/node_modules/@mercurjs \
+ && ln -sfn /app/packages/cli packages/core/node_modules/@mercurjs/cli \
+ && ls -la packages/core/node_modules/@mercurjs/cli/dist/index.js \
  && bun run --filter @mercurjs/core build \
  && bun run --filter @acme/api build
 
