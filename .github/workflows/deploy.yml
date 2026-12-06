@@ -27,6 +27,7 @@ jobs:
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
+          disable-session-tags: true
 
       - name: Login to ECR Load Library
         id: login-ecr
