@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1
+# syntax=docker/dockerfile:1 
 FROM oven/bun:1 AS base
 WORKDIR /app
 
