@@ -17,8 +17,7 @@ COPY . .
 RUN bun run --filter @mercurjs/types build \
  && bun run --filter @mercurjs/dashboard-sdk build \
  && bun run --filter @mercurjs/cli build \
- && bun run --filter @mercurjs/core build \
- && bun run --filter @acme/api build
+ && bun run --filter @mercurjs/core build
 
 # 3. Production runtime
 FROM base AS runner
