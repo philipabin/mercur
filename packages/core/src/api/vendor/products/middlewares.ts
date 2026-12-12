@@ -1,3 +1,4 @@
+import { validateAndTransformVendorQuery } from "../../utils/vendor-query-fields"
 import { requirePermission } from "../../utils"
 import {
   restrictVendorFields,
@@ -11,10 +12,9 @@ import {
 } from "@medusajs/framework/http"
 import {
   validateAndTransformBody,
-  validateAndTransformQuery,
 } from "@medusajs/framework"
 import { applyOfferedProductsFilter } from "../../utils"
-import { isProductVisibleToSeller } from "./helpers"
+import { isProductVisibleToSeller, sellerOwnsProduct } from "./helpers"
 import {
   vendorProductQueryConfig,
   vendorProductVariantQueryConfig,
@@ -34,8 +34,10 @@ import {
 } from "./validators"
 import {
   ContainerRegistrationKeys,
+  FeatureFlag,
   MedusaError,
 } from "@medusajs/framework/utils"
+import { MercurFeatureFlags } from "@mercurjs/types"
 
 const ensureProductVisibleToSeller = async (
   req: AuthenticatedMedusaRequest,
@@ -50,6 +52,39 @@ const ensureProductVisibleToSeller = async (
   )
 
   if (!visible) {
+    return next(
+      new MedusaError(
+        MedusaError.Types.NOT_FOUND,
+        `Product with id ${productId} was not found`
+      )
+    )
+  }
+
+  return next()
+}
+
+// Sellers share one catalog, so a seller that neither created nor is assigned
+// to a product may only propose edits for operator review. Without the review
+// queue those edits would apply directly, and a delete is never theirs to ask.
+const ensureSellerCanChangeProduct = async (
+  req: AuthenticatedMedusaRequest,
+  _res: MedusaResponse,
+  next: MedusaNextFunction
+) => {
+  const productId = req.params.id
+
+  const canPropose =
+    req.method !== "DELETE" &&
+    FeatureFlag.isFeatureEnabled(MercurFeatureFlags.PRODUCT_REQUEST)
+
+  if (
+    !canPropose &&
+    !(await sellerOwnsProduct(
+      req.scope,
+      req.seller_context!.seller_id,
+      productId
+    ))
+  ) {
     return next(
       new MedusaError(
         MedusaError.Types.NOT_FOUND,
@@ -101,7 +136,7 @@ export const vendorProductsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("products", "view"),
       restrictVendorFields(VENDOR_CATALOG_FIELD_SEGMENTS),
-      validateAndTransformQuery(
+      validateAndTransformVendorQuery(
         VendorGetProductsParams,
         vendorProductQueryConfig.list
       ),
@@ -114,7 +149,7 @@ export const vendorProductsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("products", "edit"),
       validateAndTransformBody(VendorCreateProduct),
-      validateAndTransformQuery(
+      validateAndTransformVendorQuery(
         VendorGetProductParams,
         vendorProductQueryConfig.retrieve
       ),
@@ -128,7 +163,7 @@ export const vendorProductsMiddlewares: MiddlewareRoute[] = [
       requirePermission("products", "view"),
       ensureProductVisibleToSeller,
       restrictVendorFields(VENDOR_CATALOG_FIELD_SEGMENTS),
-      validateAndTransformQuery(
+      validateAndTransformVendorQuery(
         VendorGetProductParams,
         vendorProductQueryConfig.retrieve
       ),
@@ -140,8 +175,9 @@ export const vendorProductsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("products", "edit"),
       ensureProductVisibleToSeller,
+      ensureSellerCanChangeProduct,
       validateAndTransformBody(VendorUpdateProduct),
-      validateAndTransformQuery(
+      validateAndTransformVendorQuery(
         VendorGetProductParams,
         vendorProductQueryConfig.retrieve
       ),
@@ -153,6 +189,7 @@ export const vendorProductsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("products", "manage"),
       ensureProductVisibleToSeller,
+      ensureSellerCanChangeProduct,
     ],
   },
 
@@ -172,7 +209,7 @@ export const vendorProductsMiddlewares: MiddlewareRoute[] = [
       requirePermission("products", "view"),
       ensureProductVisibleToSeller,
       restrictVendorFields(VENDOR_CATALOG_FIELD_SEGMENTS),
-      validateAndTransformQuery(
+      validateAndTransformVendorQuery(
         VendorGetProductVariantsParams,
         vendorProductVariantQueryConfig.list
       ),
@@ -184,8 +221,9 @@ export const vendorProductsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("products", "edit"),
       ensureProductVisibleToSeller,
+      ensureSellerCanChangeProduct,
       validateAndTransformBody(VendorAddProductVariant),
-      validateAndTransformQuery(
+      validateAndTransformVendorQuery(
         VendorGetProductParams,
         vendorProductQueryConfig.retrieve
       ),
@@ -199,7 +237,7 @@ export const vendorProductsMiddlewares: MiddlewareRoute[] = [
       requirePermission("products", "view"),
       ensureProductVisibleToSeller,
       restrictVendorFields(VENDOR_CATALOG_FIELD_SEGMENTS),
-      validateAndTransformQuery(
+      validateAndTransformVendorQuery(
         VendorGetProductVariantParams,
         vendorProductVariantQueryConfig.retrieve
       ),
@@ -211,9 +249,10 @@ export const vendorProductsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("products", "edit"),
       ensureProductVisibleToSeller,
+      ensureSellerCanChangeProduct,
       ensureVariantBelongsToProduct,
       validateAndTransformBody(VendorUpdateProductVariant),
-      validateAndTransformQuery(
+      validateAndTransformVendorQuery(
         VendorGetProductParams,
         vendorProductQueryConfig.retrieve
       ),
@@ -225,6 +264,7 @@ export const vendorProductsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("products", "manage"),
       ensureProductVisibleToSeller,
+      ensureSellerCanChangeProduct,
       ensureVariantBelongsToProduct],
   },
 
@@ -234,6 +274,7 @@ export const vendorProductsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("products", "edit"),
       ensureProductVisibleToSeller,
+      ensureSellerCanChangeProduct,
       ensureVariantBelongsToProduct,
       validateAndTransformBody(VendorBatchVariantAttributes),
     ],
@@ -245,8 +286,9 @@ export const vendorProductsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("products", "edit"),
       ensureProductVisibleToSeller,
+      ensureSellerCanChangeProduct,
       validateAndTransformBody(VendorBatchProductAttributes),
-      validateAndTransformQuery(
+      validateAndTransformVendorQuery(
         VendorGetProductParams,
         vendorProductQueryConfig.retrieve
       ),

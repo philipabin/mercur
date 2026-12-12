@@ -1782,7 +1782,14 @@
         "production_failure": "Wada produkcyjna",
         "other": "Inne"
       },
-      "noteHint": "Dodaj wewnętrzną notatkę do tej reklamacji (widoczną tylko dla Twojego zespołu)."
+      "noteHint": "Dodaj wewnętrzną notatkę do tej reklamacji (widoczną tylko dla Twojego zespołu).",
+      "confirmTitle": "Potwierdź reklamację",
+      "emptyItemsError": "Dodaj co najmniej jedną pozycję z zamówienia",
+      "emptyState": {
+        "title": "Brak rekordów",
+        "inboundDescription": "Dodaj co najmniej jedną pozycję z zamówienia, aby utworzyć reklamację",
+        "outboundDescription": "Opcjonalnie możesz dodać pozycje, które chcesz wysłać jako zamienniki"
+      }
     },
     "exchanges": {
       "create": "Utwórz wymianę",
@@ -1796,6 +1803,11 @@
       "outboundShippingHint": "Wybierz metodę, której chcesz użyć.",
       "refundAmount": "Oszacowana różnica",
       "activeChangeError": "Na tym zamówieniu jest aktywna zmiana. Zakończ lub anuluj poprzednią zmianę.",
+      "emptyOutboundItemsError": "Dodaj co najmniej jeden produkt do wysłania w ramach wymiany",
+      "emptyState": {
+        "inboundDescription": "Dodaj co najmniej jeden produkt z zamówienia, aby utworzyć wymianę",
+        "outboundDescription": "Dodaj co najmniej jeden produkt, który chcesz wysłać w ramach wymiany"
+      },
       "actions": {
         "cancelExchange": {
           "successToast": "Wymiana została pomyślnie anulowana."

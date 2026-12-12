@@ -7192,6 +7192,32 @@
                 "description"
               ],
               "additionalProperties": false
+            },
+            "confirmTitle": {
+              "type": "string"
+            },
+            "emptyItemsError": {
+              "type": "string"
+            },
+            "emptyState": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "inboundDescription": {
+                  "type": "string"
+                },
+                "outboundDescription": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title",
+                "inboundDescription",
+                "outboundDescription"
+              ],
+              "additionalProperties": false
             }
           },
           "required": [
@@ -7210,7 +7236,10 @@
             "cancel",
             "tooltips",
             "toast",
-            "panel"
+            "panel",
+            "confirmTitle",
+            "emptyItemsError",
+            "emptyState"
           ],
           "additionalProperties": false
         },
@@ -7255,6 +7284,25 @@
             },
             "carryOverPromotionTooltip": {
               "type": "string"
+            },
+            "emptyOutboundItemsError": {
+              "type": "string"
+            },
+            "emptyState": {
+              "type": "object",
+              "properties": {
+                "inboundDescription": {
+                  "type": "string"
+                },
+                "outboundDescription": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "inboundDescription",
+                "outboundDescription"
+              ],
+              "additionalProperties": false
             },
             "activeChangeError": {
               "type": "string"
@@ -7356,6 +7404,8 @@
             "carryOverPromotionHint",
             "carryOverPromotionTooltip",
             "activeChangeError",
+            "emptyOutboundItemsError",
+            "emptyState",
             "actions",
             "cancel",
             "tooltips",
@@ -7599,6 +7649,9 @@
                 },
                 "noLocation": {
                   "type": "string"
+                },
+                "noInventoryLevelAtLocation": {
+                  "type": "string"
                 }
               },
               "required": [
@@ -7606,7 +7659,8 @@
                 "wrongQuantity_other",
                 "noItems",
                 "noShippingOption",
-                "noLocation"
+                "noLocation",
+                "noInventoryLevelAtLocation"
               ],
               "additionalProperties": false
             },
